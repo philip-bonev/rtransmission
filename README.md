@@ -122,9 +122,12 @@ The `.deb` and `.rpm` packages register the app with the desktop environment:
 - **Menu entry** — `usr/share/applications/rTransmission Client.desktop`, generated from the shared
   template `linux/main.desktop`. Its `Exec` ends with `%U`, so files and links opened with the app are
   actually passed to it.
-- **File associations** — `.torrent` (`application/x-bittorrent`, provided by the system MIME database)
-  and `.magnet` (`application/x-magnet-link`, defined in `linux/mime/application-x-magnet-link.xml` and
-  installed to `/usr/share/mime/packages/`).
+- **File associations** — the extension→type mapping comes from the system MIME database
+  (`shared-mime-info`, a package dependency): `*.torrent` → the standard `application/x-bittorrent`
+  type (defined in `freedesktop.org.xml`, no extra XML needed), `*.magnet` → `application/x-magnet-link`
+  (defined in `linux/mime/application-x-magnet-link.xml`, installed to `/usr/share/mime/packages/`).
+  The desktop entry's `MimeType=` field then claims both types. Verify with
+  `xdg-mime query filetype some-file.torrent`.
 - **Scheme handlers** — `magnet:` and `rtransmission:` (from the deep-link plugin config).
 
 The packages depend on `shared-mime-info`; `update-mime-database` / `update-desktop-database` run
