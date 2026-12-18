@@ -64,7 +64,13 @@ pub(crate) fn spawn_poll_loop(handle: tauri::AppHandle) {
                         }
                         Err(e) => {
                             failures = failures.saturating_add(1);
-                            log::warn!("RPC poll error: {e}");
+                            // A failing poll repeats every second; only the first
+                            // failure of a streak is worth a warning.
+                            if failures == 1 {
+                                log::warn!("RPC poll error: {e}");
+                            } else {
+                                log::debug!("RPC poll error: {e}");
+                            }
                         }
                     }
                     if state::connection_epoch() == epoch

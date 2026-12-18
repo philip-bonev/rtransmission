@@ -1,0 +1,14 @@
+[Desktop Entry]
+Categories=Network;FileTransfer;
+Comment={{comment}}
+Comment[bg]=Торент клиент за Transmission сървър
+Exec={{exec}} %U
+Icon={{icon}}
+Keywords=torrent;bittorrent;transmission;download;magnet;
+MimeType={{mime_type}};
+Name={{name}}
+Name[bg]=rTransmission Клиент
+StartupNotify=true
+StartupWMClass=rtransmission-client
+Terminal=false
+Type=Application

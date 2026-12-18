@@ -108,7 +108,44 @@ Bundles are generated under `target/release/bundle/`:
         "/Applications/rTransmission Client.app"
   ```
 - **Windows:** `.msi` / `.exe` installer
-- **Linux:** `.deb` / `.AppImage`
+- **Linux:** `.deb` / `.rpm` / `.AppImage` — `cargo tauri build` generates all three under
+  `target/release/bundle/`. Install the native package for full desktop integration:
+  ```bash
+  sudo apt install ./target/release/bundle/deb/*.deb   # Debian / Ubuntu / Pop!_OS
+  sudo dnf install ./target/release/bundle/rpm/*.rpm   # Fedora / RHEL
+  ```
+
+### Linux desktop integration (deb / rpm)
+
+The `.deb` and `.rpm` packages register the app with the desktop environment:
+
+- **Menu entry** — `usr/share/applications/rTransmission Client.desktop`, generated from the shared
+  template `linux/main.desktop`. Its `Exec` ends with `%U`, so files and links opened with the app are
+  actually passed to it.
+- **File associations** — `.torrent` (`application/x-bittorrent`, provided by the system MIME database)
+  and `.magnet` (`application/x-magnet-link`, defined in `linux/mime/application-x-magnet-link.xml` and
+  installed to `/usr/share/mime/packages/`).
+- **Scheme handlers** — `magnet:` and `rtransmission:` (from the deep-link plugin config).
+
+The packages depend on `shared-mime-info`; `update-mime-database` / `update-desktop-database` run
+automatically via distro triggers. After installing, the app appears in *Open With* for the associated
+types — to make it the default handler:
+
+```bash
+xdg-mime default "rTransmission Client.desktop" application/x-bittorrent application/x-magnet-link
+xdg-mime default "rTransmission Client.desktop" x-scheme-handler/magnet
+```
+
+The AppImage reuses the same desktop entry generation but does not register system-wide MIME types.
+
+### Logs
+
+Development builds (`cargo tauri dev`) print everything to the console. Installed release builds keep
+the console quiet (warnings and errors only) and write info level and above to a rotating log file:
+
+- **Linux:** `~/.local/share/com.bonev.philip.rtransmission-client/logs/`
+- **macOS:** `~/Library/Logs/com.bonev.philip.rtransmission-client/`
+- **Windows:** `%LOCALAPPDATA%\com.bonev.philip.rtransmission-client\logs\`
 
 ### Code checks
 

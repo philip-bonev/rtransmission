@@ -120,7 +120,31 @@ pub fn run() {
         }))
         .plugin(tauri_plugin_opener::init())
         .plugin(tauri_plugin_dialog::init())
-        .plugin(tauri_plugin_log::Builder::default().build())
+        .plugin({
+            // The transmission-rpc crate logs the RPC credentials at DEBUG, so it
+            // is capped at WARN in every build and must never be lowered.
+            #[cfg(debug_assertions)]
+            let plugin = tauri_plugin_log::Builder::default()
+                .level_for("transmission_rpc", log::LevelFilter::Warn)
+                .build();
+            // Release: dependency trace/debug must never spam the console (or
+            // leak data there), so it shows warnings and errors only, while
+            // info and above go to the rotating log file.
+            #[cfg(not(debug_assertions))]
+            let plugin = {
+                use tauri_plugin_log::{Target, TargetKind};
+                tauri_plugin_log::Builder::default()
+                    .level(log::LevelFilter::Info)
+                    .level_for("transmission_rpc", log::LevelFilter::Warn)
+                    .targets([
+                        Target::new(TargetKind::LogDir { file_name: None }),
+                        Target::new(TargetKind::Stdout)
+                            .filter(|meta| meta.level() <= log::Level::Warn),
+                    ])
+                    .build()
+            };
+            plugin
+        })
         .plugin(
             tauri_plugin_window_state::Builder::default()
                 .with_denylist(&[

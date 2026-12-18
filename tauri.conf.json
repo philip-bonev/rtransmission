@@ -36,6 +36,8 @@
   "bundle": {
     "active": true,
     "targets": "all",
+    "shortDescription": "BitTorrent client for the Transmission daemon",
+    "longDescription": "rTransmission Client connects to a running Transmission daemon over RPC and manages its torrents: add by URL, magnet link or .torrent/.magnet file, start/pause, delete, verify, queue management and per-file selection.",
     "macOS": {
       "signingIdentity": "rTransmission Dev",
       "infoPlist": "macos/Info.plist"
@@ -62,8 +64,29 @@
         ],
         "name": "Magnet Link File",
         "description": "Magnet link file",
-        "mimeType": "text/plain"
+        "mimeType": "application/x-magnet-link"
       }
-    ]
+    ],
+    "linux": {
+      "deb": {
+        "section": "net",
+        "depends": [
+          "shared-mime-info"
+        ],
+        "desktopTemplate": "linux/main.desktop",
+        "files": {
+          "/usr/share/mime/packages/application-x-magnet-link.xml": "linux/mime/application-x-magnet-link.xml"
+        }
+      },
+      "rpm": {
+        "depends": [
+          "shared-mime-info"
+        ],
+        "desktopTemplate": "linux/main.desktop",
+        "files": {
+          "/usr/share/mime/packages/application-x-magnet-link.xml": "linux/mime/application-x-magnet-link.xml"
+        }
+      }
+    }
   }
 }
